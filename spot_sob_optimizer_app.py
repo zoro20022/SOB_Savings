@@ -27,7 +27,7 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
     g['Price'] = np.where(g['Qty'] != 0, g['PxQ'] / g['Qty'], np.nan)
     g = g[g['Qty'].notna()]
 
-    # 3. Pivot to wide format
+    # 3. Pivot to wide format (Groups by Plant, Material, and Vendor)
     wide = g.pivot_table(index=[plant_col, mat_col, vendor_col], columns='Year',
                          values=['Price','Qty'], aggfunc='first').reset_index()
     
@@ -74,18 +74,15 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
         grp[f'SOB_{y1}'] = grp[f'Qty_{y1}'] / tq1 if tq1 else 0.0
         grp[f'SOB_{y2}'] = grp[f'Qty_{y2}'] / tq2 if tq2 else 0.0
 
-        # 6. Rank-Based Delta Logic
+        # 6. Rank Calculation (Optional for reporting, no longer used for mapping)
         grp[f'Rank_{y1}'] = grp[f'Price_{y1}'].rank(method='first').astype(int)
         grp[f'Rank_{y2}'] = grp[f'Price_{y2}'].rank(method='first').astype(int)
 
-        rank_1_sob_map = grp.set_index(f'Rank_{y1}')[f'SOB_{y1}'].to_dict()
-        grp[f'SOB_{y1}_at_Rank'] = grp[f'Rank_{y2}'].map(rank_1_sob_map).fillna(0)
-
-        # 7. Savings Calculation
+        # 7. Savings Calculation (Direct Same-Vendor Comparison)
         grp[f'Total_Qty_{y2}'] = tq2
         
-        # Calculate Actual Delta SOB directly here to avoid secondary groupby issues
-        grp['Actual Delta SOB'] = grp[f'SOB_{y2}'] - grp[f'SOB_{y1}_at_Rank']
+        # Calculate Delta SOB directly comparing the same vendor's SOB in Y2 vs Y1
+        grp['Actual Delta SOB'] = grp[f'SOB_{y2}'] - grp[f'SOB_{y1}']
         
         # Calculate Final Actual Savings
         grp['Actual_Savings'] = grp['Actual Delta SOB'] * tq2 * grp[f'Price_{y2}']
