@@ -8,232 +8,207 @@ import io
 # ============================================================
 st.set_page_config(
     page_title="SOB Optimization",
-    page_icon="◐",
+    page_icon="●",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
 # ============================================================
-# CUSTOM STYLING — refined minimal aesthetic
+# CUSTOM STYLING — minimal, rounded, soft
 # ============================================================
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-    /* Reset & base */
     .stApp {
-        background: #fafaf7;
-        background-image:
-            radial-gradient(at 0% 0%, rgba(20, 30, 50, 0.03) 0px, transparent 50%),
-            radial-gradient(at 100% 100%, rgba(80, 60, 30, 0.025) 0px, transparent 50%);
+        background: #f7f7f5;
     }
 
     html, body, [class*="css"] {
-        font-family: 'Inter Tight', -apple-system, sans-serif;
+        font-family: 'Inter', -apple-system, sans-serif;
         color: #1a1a1a;
     }
 
-    /* Hide Streamlit chrome */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
     .stDeployButton {display: none;}
 
-    /* Block container */
     .block-container {
-        padding-top: 2.5rem;
+        padding-top: 3rem;
         padding-bottom: 4rem;
-        max-width: 1200px;
+        max-width: 1100px;
     }
 
-    /* Headline / hero */
     .hero-eyebrow {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.7rem;
-        font-weight: 500;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: #8a8a82;
-        margin-bottom: 0.75rem;
-    }
-
-    .hero-title {
-        font-family: 'Instrument Serif', serif;
-        font-size: 3.4rem;
-        font-weight: 400;
-        line-height: 1.05;
-        letter-spacing: -0.02em;
-        color: #0f0f0f;
-        margin: 0 0 0.6rem 0;
-    }
-
-    .hero-title em {
-        font-style: italic;
-        color: #4a5c3a;
-    }
-
-    .hero-sub {
-        font-size: 0.98rem;
-        line-height: 1.6;
-        color: #5a5a52;
-        max-width: 600px;
-        margin-bottom: 2.5rem;
-        font-weight: 400;
-    }
-
-    /* Divider line */
-    .thin-rule {
-        border: none;
-        border-top: 1px solid #e6e4dc;
-        margin: 2rem 0 1.5rem 0;
-    }
-
-    /* Section labels */
-    .section-label {
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.7rem;
         font-weight: 500;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #8a8a82;
-        margin: 1.5rem 0 0.8rem 0;
+        color: #9a9a92;
+        margin-bottom: 0.9rem;
     }
 
-    /* Streamlit widget overrides */
-    .stSelectbox label, .stNumberInput label, .stFileUploader label {
+    .hero-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 2.6rem;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        color: #0f0f0f;
+        margin: 0 0 0.7rem 0;
+    }
+
+    .hero-sub {
+        font-size: 0.96rem;
+        line-height: 1.6;
+        color: #6a6a62;
+        max-width: 580px;
+        margin-bottom: 2.5rem;
+        font-weight: 400;
+    }
+
+    .section-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #9a9a92;
+        margin: 2.2rem 0 1rem 0;
+    }
+
+    .stSelectbox label, .stNumberInput label, .stFileUploader label, .stCheckbox label {
         font-family: 'JetBrains Mono', monospace !important;
-        font-size: 0.7rem !important;
+        font-size: 0.68rem !important;
         font-weight: 500 !important;
-        letter-spacing: 0.15em !important;
+        letter-spacing: 0.14em !important;
         text-transform: uppercase !important;
-        color: #6a6a62 !important;
+        color: #7a7a72 !important;
     }
 
     .stSelectbox > div > div, .stNumberInput > div > div > input {
         background: #ffffff !important;
-        border: 1px solid #e6e4dc !important;
-        border-radius: 2px !important;
-        font-family: 'Inter Tight', sans-serif !important;
-        font-size: 1rem !important;
+        border: 1px solid #ebebe5 !important;
+        border-radius: 14px !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.98rem !important;
         color: #1a1a1a !important;
-        transition: border-color 0.2s ease;
+        padding: 0.35rem 0.5rem !important;
+        transition: all 0.18s ease;
     }
 
     .stSelectbox > div > div:hover, .stNumberInput > div > div > input:hover {
-        border-color: #c0bdb0 !important;
+        border-color: #d4d2c4 !important;
     }
 
     .stSelectbox > div > div:focus-within, .stNumberInput > div > div > input:focus {
-        border-color: #4a5c3a !important;
+        border-color: #1a1a1a !important;
+        box-shadow: 0 0 0 3px rgba(26,26,26,0.05) !important;
     }
 
-    /* File uploader */
     [data-testid="stFileUploader"] {
         background: #ffffff;
-        border: 1px dashed #c0bdb0;
-        border-radius: 4px;
-        padding: 1rem;
+        border: 1px dashed #d4d2c4;
+        border-radius: 18px;
+        padding: 1.2rem;
         transition: all 0.2s ease;
     }
 
     [data-testid="stFileUploader"]:hover {
-        border-color: #4a5c3a;
-        background: #fcfcf8;
+        border-color: #1a1a1a;
+        background: #fcfcfa;
     }
 
     [data-testid="stFileUploader"] button {
         background: #1a1a1a !important;
         color: #fafaf7 !important;
         border: none !important;
-        border-radius: 2px !important;
-        font-family: 'JetBrains Mono', monospace !important;
-        font-size: 0.75rem !important;
+        border-radius: 999px !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.82rem !important;
         font-weight: 500 !important;
-        letter-spacing: 0.1em !important;
-        text-transform: uppercase !important;
-        padding: 0.5rem 1.2rem !important;
+        padding: 0.5rem 1.3rem !important;
     }
 
-    /* Download button */
     .stDownloadButton button, .stButton button {
         background: #1a1a1a !important;
         color: #fafaf7 !important;
         border: none !important;
-        border-radius: 2px !important;
-        font-family: 'JetBrains Mono', monospace !important;
-        font-size: 0.78rem !important;
+        border-radius: 999px !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.92rem !important;
         font-weight: 500 !important;
-        letter-spacing: 0.15em !important;
-        text-transform: uppercase !important;
-        padding: 0.85rem 2rem !important;
+        padding: 0.85rem 2.2rem !important;
         transition: all 0.2s ease;
     }
 
     .stDownloadButton button:hover, .stButton button:hover {
-        background: #4a5c3a !important;
+        background: #2a2a28 !important;
         transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(74, 92, 58, 0.18);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
     }
 
-    /* KPI Cards */
     .kpi-grid {
         display: grid;
         grid-template-columns: 2fr 1fr 1fr;
-        gap: 1px;
-        background: #e6e4dc;
-        border: 1px solid #e6e4dc;
-        margin: 1rem 0 2rem 0;
+        gap: 14px;
+        margin: 0.5rem 0 2rem 0;
     }
 
     .kpi-card {
         background: #ffffff;
-        padding: 1.75rem 1.5rem;
+        border: 1px solid #ebebe5;
+        border-radius: 22px;
+        padding: 1.8rem 1.6rem;
         position: relative;
+        transition: all 0.2s ease;
+    }
+
+    .kpi-card:hover {
+        border-color: #d4d2c4;
+        transform: translateY(-1px);
     }
 
     .kpi-card.primary {
-        background: linear-gradient(135deg, #0f0f0f 0%, #2a2a28 100%);
+        background: #0f0f0f;
+        border-color: #0f0f0f;
         color: #fafaf7;
     }
 
     .kpi-label {
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.65rem;
+        font-size: 0.63rem;
         font-weight: 500;
         letter-spacing: 0.2em;
         text-transform: uppercase;
-        color: #8a8a82;
-        margin-bottom: 0.8rem;
+        color: #9a9a92;
+        margin-bottom: 1rem;
     }
 
     .kpi-card.primary .kpi-label {
-        color: #a8a89e;
+        color: #8a8a82;
     }
 
     .kpi-value {
-        font-family: 'Instrument Serif', serif;
-        font-size: 2.4rem;
-        font-weight: 400;
-        letter-spacing: -0.02em;
+        font-family: 'Inter', sans-serif;
+        font-size: 2.2rem;
+        font-weight: 600;
+        letter-spacing: -0.03em;
         line-height: 1;
         color: #0f0f0f;
     }
 
     .kpi-card.primary .kpi-value {
         color: #fafaf7;
-        font-size: 2.8rem;
+        font-size: 2.6rem;
     }
 
-    .kpi-value.positive { color: #b8503a; }
-    .kpi-value.negative { color: #4a7c4a; }
-
-    .kpi-card.primary .kpi-value.positive { color: #ff9270; }
-    .kpi-card.primary .kpi-value.negative { color: #9fd49f; }
-
     .kpi-sub {
-        font-size: 0.8rem;
-        color: #6a6a62;
-        margin-top: 0.5rem;
+        font-size: 0.82rem;
+        color: #7a7a72;
+        margin-top: 0.7rem;
         font-weight: 400;
     }
 
@@ -243,63 +218,98 @@ st.markdown("""
 
     .kpi-tag {
         position: absolute;
-        top: 1rem;
-        right: 1rem;
+        top: 1.2rem;
+        right: 1.3rem;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.1em;
-        color: #8a8a82;
+        font-size: 0.58rem;
+        letter-spacing: 0.15em;
+        color: #a8a89e;
+        background: rgba(255,255,255,0.05);
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.08);
     }
 
-    /* Alerts override */
     .stAlert {
-        border-radius: 2px !important;
-        border-left-width: 3px !important;
-        font-family: 'Inter Tight', sans-serif !important;
+        border-radius: 14px !important;
+        border: 1px solid #ebebe5 !important;
+        font-family: 'Inter', sans-serif !important;
     }
 
-    /* Dataframe */
     [data-testid="stDataFrame"] {
-        border: 1px solid #e6e4dc;
-        border-radius: 2px;
+        border: 1px solid #ebebe5;
+        border-radius: 16px;
+        overflow: hidden;
     }
 
-    /* Spinner */
     .stSpinner > div {
-        border-top-color: #4a5c3a !important;
+        border-top-color: #1a1a1a !important;
     }
 
-    /* Period badge */
     .period-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.7rem;
         background: #ffffff;
-        border: 1px solid #e6e4dc;
-        border-radius: 2px;
-        padding: 0.5rem 0.9rem;
+        border: 1px solid #ebebe5;
+        border-radius: 999px;
+        padding: 0.55rem 1.1rem;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.75rem;
-        color: #4a4a42;
-        margin-bottom: 1.5rem;
+        font-size: 0.72rem;
+        color: #5a5a52;
+        margin: 0.5rem 0 0 0;
     }
 
     .period-badge .arrow {
-        color: #b0ad9d;
+        color: #c0bdb0;
     }
 
     .period-badge .now {
-        color: #4a5c3a;
+        color: #0f0f0f;
         font-weight: 500;
     }
 
-    /* Footer note */
+    /* Info pill — small inline note */
+    .info-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #fffaee;
+        border: 1px solid #f0e4c2;
+        border-radius: 999px;
+        padding: 0.5rem 1rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.82rem;
+        color: #6b5a2a;
+        margin: 0.8rem 0;
+    }
+
+    .info-pill.ok {
+        background: #f0f7f0;
+        border-color: #d4e6d4;
+        color: #3a5a3a;
+    }
+
+    .info-pill .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* Expander — rounded */
+    .streamlit-expanderHeader, [data-testid="stExpander"] {
+        border-radius: 14px !important;
+        border: 1px solid #ebebe5 !important;
+        background: #ffffff !important;
+    }
+
     .foot-note {
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.7rem;
-        color: #a0a098;
-        letter-spacing: 0.08em;
-        margin-top: 3rem;
+        font-size: 0.65rem;
+        color: #b0b0a8;
+        letter-spacing: 0.15em;
+        margin-top: 3.5rem;
         text-align: center;
     }
 </style>
@@ -310,12 +320,10 @@ st.markdown("""
 # HELPER FUNCTIONS — UNCHANGED FROM ORIGINAL
 # ============================================================
 def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', vendor_col='Supplier', qty_col='Quantity', price_col='Price'):
-    # 1. Prepare and Combine Data
     df1 = df1.copy(); df1['Year'] = y1
     df2 = df2.copy(); df2['Year'] = y2
     allrows = pd.concat([df1, df2], ignore_index=True)
 
-    # 2. Vendor-level weighted price calculation
     allrows['_PxQ'] = allrows[price_col] * allrows[qty_col]
     g = (allrows.groupby([plant_col, mat_col, vendor_col, 'Year'])
                 .agg(Qty=(qty_col,'sum'), PxQ=('_PxQ','sum')).reset_index())
@@ -323,11 +331,9 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
     g['Price'] = np.where(g['Qty'] != 0, g['PxQ'] / g['Qty'], np.nan)
     g = g[g['Qty'].notna()]
 
-    # 3. Pivot to wide format (Groups by Plant, Material, and Vendor)
     wide = g.pivot_table(index=[plant_col, mat_col, vendor_col], columns='Year',
                          values=['Price','Qty'], aggfunc='first').reset_index()
 
-    # Robust MultiIndex flattening to prevent 'Plant_None' bugs across Pandas versions
     new_cols = []
     for col in wide.columns:
         if isinstance(col, tuple):
@@ -342,11 +348,9 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
 
     out = []
 
-    # 4. Process each Plant-Material group
     for (plant, material), grp in wide.groupby([plant_col, mat_col]):
         grp = grp.copy()
 
-        # Market Benchmark using Actual (non-filled) prices
         actual_1 = grp.loc[grp[f'Price_{y1}'].notna(), f'Price_{y1}']
         actual_2 = grp.loc[grp[f'Price_{y2}'].notna(), f'Price_{y2}']
 
@@ -355,14 +359,12 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
 
         market_delta = actual_2.mean() - actual_1.mean()
 
-        # Bidirectional Backfill
         grp[f'Filled_{y1}'] = grp[f'Price_{y1}'].isna()
         grp[f'Filled_{y2}'] = grp[f'Price_{y2}'].isna()
 
         grp.loc[grp[f'Filled_{y2}'] & grp[f'Price_{y1}'].notna(), f'Price_{y2}'] = grp[f'Price_{y1}'] + market_delta
         grp.loc[grp[f'Filled_{y1}'] & grp[f'Price_{y2}'].notna(), f'Price_{y1}'] = grp[f'Price_{y2}'] - market_delta
 
-        # 5. Share of Business (SOB)
         grp[f'Qty_{y1}'] = grp[f'Qty_{y1}'].fillna(0)
         grp[f'Qty_{y2}'] = grp[f'Qty_{y2}'].fillna(0)
         tq1, tq2 = grp[f'Qty_{y1}'].sum(), grp[f'Qty_{y2}'].sum()
@@ -370,17 +372,11 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
         grp[f'SOB_{y1}'] = grp[f'Qty_{y1}'] / tq1 if tq1 else 0.0
         grp[f'SOB_{y2}'] = grp[f'Qty_{y2}'] / tq2 if tq2 else 0.0
 
-        # 6. Rank Calculation (Optional for reporting, no longer used for mapping)
         grp[f'Rank_{y1}'] = grp[f'Price_{y1}'].rank(method='first').astype(int)
         grp[f'Rank_{y2}'] = grp[f'Price_{y2}'].rank(method='first').astype(int)
 
-        # 7. Savings Calculation (Direct Same-Vendor Comparison)
         grp[f'Total_Qty_{y2}'] = tq2
-
-        # Calculate Delta SOB directly comparing the same vendor's SOB in Y2 vs Y1
         grp['Actual Delta SOB'] = grp[f'SOB_{y2}'] - grp[f'SOB_{y1}']
-
-        # Calculate Final Actual Savings
         grp['Actual_Savings'] = grp['Actual Delta SOB'] * tq2 * grp[f'Price_{y2}']
 
         out.append(grp)
@@ -389,7 +385,6 @@ def compute_savings(df1, df2, y1, y2, plant_col='Plant', mat_col='Material', ven
 
 
 def fmt_money(val):
-    """Format a number as currency-like string with K/M/B suffix."""
     if pd.isna(val) or val is None:
         return "—"
     abs_v = abs(val)
@@ -403,21 +398,27 @@ def fmt_money(val):
     return f"{sign}{abs_v:,.0f}"
 
 
+REQUIRED_COLUMNS = ['Supplier', 'Plant', 'Material', 'Material Description',
+                    'Item', 'Purchase order', 'Posting Date',
+                    'Qty in order unit', 'PO type', 'Quantity', 'Price']
+
+
+def validate_sheet(df):
+    """Check whether the loaded sheet has the required columns."""
+    missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+    return len(missing) == 0, missing
+
+
 # ============================================================
 # HERO
 # ============================================================
-st.markdown('<div class="hero-eyebrow">◐ &nbsp; Procurement Intelligence</div>', unsafe_allow_html=True)
-st.markdown(
-    '<h1 class="hero-title">Share of Business <em>Optimization.</em></h1>',
-    unsafe_allow_html=True
-)
+st.markdown('<div class="hero-eyebrow">● &nbsp; Procurement Intelligence</div>', unsafe_allow_html=True)
+st.markdown('<h1 class="hero-title">Share of Business Optimization</h1>', unsafe_allow_html=True)
 st.markdown(
     '<p class="hero-sub">Upload your spot-purchase ledger, choose a target month, '
     'and surface vendor-level savings benchmarked against the same window a year prior.</p>',
     unsafe_allow_html=True
 )
-
-st.markdown('<hr class="thin-rule">', unsafe_allow_html=True)
 
 # ============================================================
 # INPUTS
@@ -452,13 +453,95 @@ st.markdown('<div class="section-label">02 — Upload ledger</div>', unsafe_allo
 uploaded_file = st.file_uploader("Excel workbook (.xlsx)", type=['xlsx'], label_visibility="collapsed")
 
 # ============================================================
-# PROCESS
+# SHEET SELECTION (Safety Feature)
 # ============================================================
+df = None
+selected_sheet = None
+
 if uploaded_file is not None:
     try:
-        with st.spinner('Reading workbook & filtering spot purchases…'):
-            df = pd.read_excel(uploaded_file, sheet_name='GRN data')
+        # Read the workbook structure once to discover sheet names
+        xls = pd.ExcelFile(uploaded_file)
+        available_sheets = xls.sheet_names
 
+        # Determine default sheet: 'GRN data' if present, else first sheet
+        if 'GRN data' in available_sheets:
+            default_idx = available_sheets.index('GRN data')
+            auto_found = True
+        else:
+            default_idx = 0
+            auto_found = False
+
+        st.markdown('<div class="section-label">03 — Sheet selection</div>', unsafe_allow_html=True)
+
+        # Status pill
+        if auto_found:
+            st.markdown(
+                '<div class="info-pill ok"><span class="dot"></span>'
+                "<span><b>'GRN data'</b> sheet detected automatically. You can override below if needed.</span>"
+                '</div>',
+                unsafe_allow_html=True
+            )
+        else:
+            st.markdown(
+                '<div class="info-pill"><span class="dot"></span>'
+                "<span><b>'GRN data'</b> sheet not found. Please pick the correct sheet from your workbook.</span>"
+                '</div>',
+                unsafe_allow_html=True
+            )
+
+        # Manual override toggle (always available)
+        override = st.checkbox(
+            "Manually choose sheet",
+            value=not auto_found,
+            help="Enable this if the wrong sheet is being read or your data is stored under a different sheet name."
+        )
+
+        if override:
+            selected_sheet = st.selectbox(
+                "Available sheets",
+                options=available_sheets,
+                index=default_idx
+            )
+        else:
+            selected_sheet = available_sheets[default_idx]
+
+        # Load the chosen sheet
+        df = pd.read_excel(uploaded_file, sheet_name=selected_sheet)
+
+        # Validate required columns
+        is_valid, missing = validate_sheet(df)
+
+        if not is_valid:
+            st.error(
+                f"Sheet **'{selected_sheet}'** is missing required columns: "
+                f"`{', '.join(missing)}`. "
+                f"Please enable **'Manually choose sheet'** above and pick a different sheet, "
+                f"or re-upload a workbook that contains these columns."
+            )
+            # Show a quick column preview to help the user diagnose
+            with st.expander("View columns present in this sheet"):
+                st.write(list(df.columns))
+            df = None  # block downstream processing
+        else:
+            st.markdown(
+                f'<div class="info-pill ok"><span class="dot"></span>'
+                f"<span>Reading <b>{len(df):,}</b> rows from <b>'{selected_sheet}'</b>. "
+                f"All required columns present.</span>"
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+    except Exception as e:
+        st.error(f"Could not open the workbook: {e}")
+        df = None
+
+# ============================================================
+# PROCESS
+# ============================================================
+if df is not None:
+    try:
+        with st.spinner('Filtering spot purchases & removing reversals…'):
             cols_to_match = ['Supplier', 'Plant', 'Material', 'Material Description', 'Item', 'Purchase order', 'Posting Date']
             mask_negative = df['Qty in order unit'] < 0
 
@@ -471,28 +554,26 @@ if uploaded_file is not None:
             df2 = df[(df['Posting Date'].dt.month == target_month) & (df['Posting Date'].dt.year == selected_year)].copy()
 
         if df1.empty or df2.empty:
-            st.error(f"Insufficient data for {selected_month_name} {previous_year} vs {selected_year}. Try a different period.")
+            st.error(f"Insufficient data for {selected_month_name} {previous_year} vs {selected_year}. Try a different period or sheet.")
         else:
             with st.spinner('Benchmarking prices & computing SOB shifts…'):
                 result = compute_savings(df1, df2, y1=previous_year, y2=selected_year)
 
                 if not result.empty:
-                    st.markdown('<hr class="thin-rule">', unsafe_allow_html=True)
-                    st.markdown('<div class="section-label">03 — Results</div>', unsafe_allow_html=True)
+                    st.markdown('<div class="section-label">04 — Results</div>', unsafe_allow_html=True)
 
                     # ----- Totals -----
-                    total_savings = result['Actual_Savings'].sum()
+                    raw_total = result['Actual_Savings'].sum()
+                    total_display = -raw_total
+
                     plant_savings = result.groupby('Plant')['Actual_Savings'].sum()
                     plants_in_savings = (plant_savings < 0).sum()
                     plants_in_loss = (plant_savings > 0).sum()
                     vendor_count = result['Supplier'].nunique()
                     material_count = result['Material'].nunique()
 
-                    # Savings convention: negative = savings (good), positive = excess spend (bad)
-                    is_savings = total_savings < 0
-                    badge_text = "NET SAVINGS" if is_savings else "EXCESS SPEND"
-                    value_class = "negative" if is_savings else "positive"
-                    display_value = fmt_money(total_savings)
+                    badge_text = "NET SAVINGS" if total_display >= 0 else "EXCESS SPEND"
+                    display_value = fmt_money(total_display)
                     sub_text = (
                         f"{plants_in_savings} plant{'s' if plants_in_savings != 1 else ''} "
                         f"contributing savings · {plants_in_loss} above baseline"
@@ -504,7 +585,7 @@ if uploaded_file is not None:
                             <div class="kpi-card primary">
                                 <div class="kpi-tag">{badge_text}</div>
                                 <div class="kpi-label">Total savings</div>
-                                <div class="kpi-value {value_class}">{display_value}</div>
+                                <div class="kpi-value">{display_value}</div>
                                 <div class="kpi-sub">{sub_text}</div>
                             </div>
                             <div class="kpi-card">
@@ -530,11 +611,11 @@ if uploaded_file is not None:
                               .reset_index()
                               .sort_values('Actual_Savings')
                     )
-                    plant_summary.columns = ['Plant', 'Net Savings']
-                    plant_summary['Status'] = plant_summary['Net Savings'].apply(
+                    plant_summary['Savings'] = (-plant_summary['Actual_Savings']).apply(fmt_money)
+                    plant_summary['Status'] = plant_summary['Actual_Savings'].apply(
                         lambda v: '↓ Savings' if v < 0 else ('↑ Excess' if v > 0 else '— Flat')
                     )
-                    plant_summary['Net Savings'] = plant_summary['Net Savings'].apply(fmt_money)
+                    plant_summary = plant_summary[['Plant', 'Savings', 'Status']]
                     st.dataframe(plant_summary, use_container_width=True, hide_index=True)
 
                     # ----- Detail preview -----
@@ -547,7 +628,7 @@ if uploaded_file is not None:
                     st.dataframe(result[preview_cols].head(10), use_container_width=True, hide_index=True)
 
                     # ----- Download (UNCHANGED OUTPUT) -----
-                    st.markdown('<div class="section-label">04 — Export</div>', unsafe_allow_html=True)
+                    st.markdown('<div class="section-label">05 — Export</div>', unsafe_allow_html=True)
                     csv_buffer = io.StringIO()
                     result.to_csv(csv_buffer, index=False)
                     csv_data = csv_buffer.getvalue()
