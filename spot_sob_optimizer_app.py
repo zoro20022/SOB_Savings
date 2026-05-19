@@ -95,7 +95,7 @@ st.markdown("""
         font-family: 'Inter', sans-serif !important;
         font-size: 0.98rem !important;
         color: #1a1a1a !important;
-        padding: 0.35rem 0.5rem !important;
+        padding: 0 0.5rem !important;
         transition: all 0.18s ease;
     }
 
